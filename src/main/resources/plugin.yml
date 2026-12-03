@@ -31,6 +31,9 @@ commands:
   crates:
     description: Open crate menu or grant keys
     usage: /crates [key give <player> <amount> <crate>]
+  stats:
+    description: View player stats
+    usage: /stats [player]
 permissions:
   nexora.admin:
     default: op
