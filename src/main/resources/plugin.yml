@@ -1,0 +1,22 @@
+name: NexoraCore
+version: 1.0.0
+main: net.nexora.core.NexoraCore
+api-version: '1.21'
+authors: [NEXORA Development]
+description: Modular Lifesteal SMP core for NEXORA SMP.
+softdepend: [Vault, LuckPerms, PlaceholderAPI, DecentHolograms, DiscordSRV]
+commands:
+  nexora:
+    description: NEXORA CORE administration
+    usage: /nexora <reload|version>
+    aliases: [nx]
+  hearts:
+    description: View or withdraw Lifesteal hearts
+    usage: /hearts [withdraw <amount>]
+permissions:
+  nexora.admin:
+    default: op
+  nexora.hearts:
+    default: true
+  nexora.hearts.withdraw:
+    default: true

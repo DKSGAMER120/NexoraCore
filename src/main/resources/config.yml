@@ -1,0 +1,29 @@
+# NEXORA VOID — NEXORA CORE
+branding:
+  prefix: "<gradient:#67D5FF:#8B5CF6><bold>NEXORA</bold></gradient> <dark_gray>»</dark_gray> "
+storage:
+  # sqlite is ready by default. mysql support will be added in the storage module.
+  type: sqlite
+lifesteal:
+  enabled: true
+  starting-hearts: 10
+  minimum-hearts: 1
+  maximum-hearts: 20
+  hearts-per-kill: 1
+  hearts-lost-on-death: 1
+  withdraw:
+    enabled: true
+    item-name: "<#67D5FF><bold>Heart Fragment</bold>"
+  messages:
+    gained: "<#67D5FF>+{amount} heart(s) <gray>for eliminating <white>{player}<gray>."
+    lost: "<#8B5CF6>-{amount} heart(s) <gray>after your death."
+    max: "<gray>You are already at the maximum heart limit."
+    min: "<gray>You are at the minimum heart limit."
+    withdrawn: "<gray>Withdrew <white>{amount}</white> heart(s)."
+    received: "<gray>You used a heart item: <#67D5FF>+1 heart."
+messages:
+  no-permission: "<#FF5555>You do not have permission."
+  player-only: "<#FF5555>This command can only be used by a player."
+  invalid-number: "<#FF5555>Enter a valid positive number."
+  reload: "<#67D5FF>Configuration reloaded."
+  usage: "<gray>Usage: <white>{usage}"
