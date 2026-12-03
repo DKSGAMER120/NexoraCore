@@ -9,7 +9,8 @@ Modular Paper 1.21.x SMP plugin for NEXORA SMP. Java 21, SQLite persistence and 
 - Persistent warps: /setwarp name and /warp name or list.
 - Six configurable crate tiers with key items, GUI selection and random rewards. Admin: /crates key give player amount crate.
 - Player stats: /stats [player], showing kills, deaths, K/D, hearts and coins.
-- Bounty board core: /bounty set amount player; placed bounty is escrowed from the poster and paid to the player who eliminates the target.
+- Bounty system: /bounty set player amount; bounty escrow and payout on elimination.
+- Auction House: /ah opens listings, /ah sell price lists the held item, purchase pays seller and delivers the item. Listings expire after configured hours.
 - /nexora version and permission-protected /nexora reload.
 
 ## Build
@@ -20,4 +21,4 @@ Output: target/nexora-core-1.0.0-SNAPSHOT.jar
 Copy the JAR into Paper's plugins directory and restart. Player data is stored in plugins/NexoraCore/nexora.db.
 
 ## Planned, not yet implemented
-Auction House, MySQL backend, Vault economy provider, gangs, KOTH, supply drops, duels, PlaceholderAPI expansion and DiscordSRV/DecentHolograms adapters.
+MySQL backend, Vault economy provider, gangs, KOTH, supply drops, duels, PlaceholderAPI expansion and DiscordSRV/DecentHolograms adapters.

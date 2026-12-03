@@ -37,6 +37,9 @@ commands:
   bounty:
     description: Place a bounty on a player
     usage: /bounty set <player> <amount>
+  ah:
+    description: Open Auction House or list held item
+    usage: /ah [sell <price>]
 permissions:
   nexora.admin:
     default: op
