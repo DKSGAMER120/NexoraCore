@@ -1,0 +1,3 @@
+package net.nexora.core.command;
+import net.nexora.core.shop.ShopListener;import org.bukkit.command.*;import org.bukkit.entity.Player;
+public final class ShopCommand implements CommandExecutor {private final ShopListener shop;public ShopCommand(ShopListener s){shop=s;}@Override public boolean onCommand(CommandSender s,Command c,String l,String[] a){if(!(s instanceof Player p)){s.sendMessage("Players only.");return true;}shop.open(p);return true;}}

@@ -1,69 +1,21 @@
 package net.nexora.core.data;
-
-import org.bukkit.plugin.java.JavaPlugin;
-
-import java.io.File;
-import java.sql.*;
-import java.util.UUID;
-
+import org.bukkit.Location;import org.bukkit.World;import org.bukkit.plugin.java.JavaPlugin;
+import java.io.File;import java.sql.*;import java.util.*;
 public final class PlayerDataStore {
-    private final JavaPlugin plugin;
-    private Connection connection;
-
-    public PlayerDataStore(JavaPlugin plugin) { this.plugin = plugin; }
-
-    public synchronized void open() throws SQLException {
-        File folder = plugin.getDataFolder();
-        if (!folder.exists() && !folder.mkdirs()) throw new SQLException("Could not create plugin data directory.");
-        connection = DriverManager.getConnection("jdbc:sqlite:" + new File(folder, "nexora.db").getAbsolutePath());
-        try (Statement statement = connection.createStatement()) {
-            statement.executeUpdate("""
-                CREATE TABLE IF NOT EXISTS player_data (
-                  uuid TEXT PRIMARY KEY,
-                  hearts INTEGER NOT NULL DEFAULT 10,
-                  coins BIGINT NOT NULL DEFAULT 0,
-                  kills INTEGER NOT NULL DEFAULT 0,
-                  deaths INTEGER NOT NULL DEFAULT 0
-                )
-                """);
-        }
-    }
-
-    public synchronized void ensurePlayer(UUID uuid, int startingHearts) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement(
-                "INSERT OR IGNORE INTO player_data(uuid, hearts) VALUES(?, ?)")) {
-            ps.setString(1, uuid.toString()); ps.setInt(2, startingHearts); ps.executeUpdate();
-        }
-    }
-
-    public synchronized int getHearts(UUID uuid, int fallback) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement("SELECT hearts FROM player_data WHERE uuid=?")) {
-            ps.setString(1, uuid.toString());
-            try (ResultSet rs = ps.executeQuery()) { return rs.next() ? rs.getInt(1) : fallback; }
-        }
-    }
-
-    public synchronized void setHearts(UUID uuid, int hearts) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement(
-                "INSERT INTO player_data(uuid,hearts) VALUES(?,?) ON CONFLICT(uuid) DO UPDATE SET hearts=excluded.hearts")) {
-            ps.setString(1, uuid.toString()); ps.setInt(2, hearts); ps.executeUpdate();
-        }
-    }
-
-    public synchronized void addKill(UUID uuid) throws SQLException { increment(uuid, "kills"); }
-    public synchronized void addDeath(UUID uuid) throws SQLException { increment(uuid, "deaths"); }
-
-    private void increment(UUID uuid, String column) throws SQLException {
-        if (!column.equals("kills") && !column.equals("deaths")) throw new IllegalArgumentException("Invalid statistic");
-        try (PreparedStatement ps = connection.prepareStatement(
-                "INSERT INTO player_data(uuid," + column + ") VALUES(?,1) ON CONFLICT(uuid) DO UPDATE SET " + column + "=" + column + "+1")) {
-            ps.setString(1, uuid.toString()); ps.executeUpdate();
-        }
-    }
-
-    public synchronized void close() {
-        if (connection != null) try { connection.close(); } catch (SQLException ex) {
-            plugin.getLogger().warning("Could not close SQLite connection: " + ex.getMessage());
-        }
-    }
+ private final JavaPlugin plugin;private Connection connection;
+ public PlayerDataStore(JavaPlugin p){plugin=p;}
+ public synchronized void open()throws SQLException{File dir=plugin.getDataFolder();if(!dir.exists()&&!dir.mkdirs())throw new SQLException("Cannot create plugin directory");connection=DriverManager.getConnection("jdbc:sqlite:"+new File(dir,"nexora.db").getAbsolutePath());try(Statement s=connection.createStatement()){s.executeUpdate("CREATE TABLE IF NOT EXISTS player_data(uuid TEXT PRIMARY KEY,hearts INTEGER NOT NULL DEFAULT 10,coins BIGINT NOT NULL DEFAULT 0,kills INTEGER NOT NULL DEFAULT 0,deaths INTEGER NOT NULL DEFAULT 0)");s.executeUpdate("CREATE TABLE IF NOT EXISTS warps(name TEXT PRIMARY KEY COLLATE NOCASE,world TEXT NOT NULL,x DOUBLE NOT NULL,y DOUBLE NOT NULL,z DOUBLE NOT NULL,yaw REAL NOT NULL,pitch REAL NOT NULL)");}}
+ public synchronized void ensurePlayer(UUID id,int hearts)throws SQLException{try(PreparedStatement p=connection.prepareStatement("INSERT OR IGNORE INTO player_data(uuid,hearts) VALUES(?,?)")){p.setString(1,id.toString());p.setInt(2,hearts);p.executeUpdate();}}
+ public synchronized int getHearts(UUID id,int fallback)throws SQLException{try(PreparedStatement p=connection.prepareStatement("SELECT hearts FROM player_data WHERE uuid=?")){p.setString(1,id.toString());try(ResultSet r=p.executeQuery()){return r.next()?r.getInt(1):fallback;}}}
+ public synchronized void setHearts(UUID id,int n)throws SQLException{try(PreparedStatement p=connection.prepareStatement("INSERT INTO player_data(uuid,hearts) VALUES(?,?) ON CONFLICT(uuid) DO UPDATE SET hearts=excluded.hearts")){p.setString(1,id.toString());p.setInt(2,n);p.executeUpdate();}}
+ public synchronized long getCoins(UUID id)throws SQLException{ensurePlayer(id,10);try(PreparedStatement p=connection.prepareStatement("SELECT coins FROM player_data WHERE uuid=?")){p.setString(1,id.toString());try(ResultSet r=p.executeQuery()){return r.next()?r.getLong(1):0;}}}
+ public synchronized boolean transferCoins(UUID from,UUID to,long amount)throws SQLException{if(amount<=0||from.equals(to))return false;connection.setAutoCommit(false);try{ensurePlayer(from,10);ensurePlayer(to,10);if(getCoins(from)<amount){connection.rollback();return false;}try(PreparedStatement a=connection.prepareStatement("UPDATE player_data SET coins=coins-? WHERE uuid=?");PreparedStatement b=connection.prepareStatement("UPDATE player_data SET coins=coins+? WHERE uuid=?")){a.setLong(1,amount);a.setString(2,from.toString());a.executeUpdate();b.setLong(1,amount);b.setString(2,to.toString());b.executeUpdate();}connection.commit();return true;}catch(SQLException e){connection.rollback();throw e;}finally{connection.setAutoCommit(true);}}
+ public synchronized boolean takeCoins(UUID id,long amount)throws SQLException{if(amount<=0)return false;ensurePlayer(id,10);try(PreparedStatement p=connection.prepareStatement("UPDATE player_data SET coins=coins-? WHERE uuid=? AND coins>=?")){p.setLong(1,amount);p.setString(2,id.toString());p.setLong(3,amount);return p.executeUpdate()==1;}}
+ public synchronized void addCoins(UUID id,long amount)throws SQLException{if(amount<0)throw new IllegalArgumentException("negative amount");ensurePlayer(id,10);try(PreparedStatement p=connection.prepareStatement("UPDATE player_data SET coins=coins+? WHERE uuid=?")){p.setLong(1,amount);p.setString(2,id.toString());p.executeUpdate();}}
+ public synchronized void addKill(UUID id)throws SQLException{increment(id,"kills");}public synchronized void addDeath(UUID id)throws SQLException{increment(id,"deaths");}
+ private void increment(UUID id,String col)throws SQLException{if(!col.equals("kills")&&!col.equals("deaths"))throw new IllegalArgumentException();try(PreparedStatement p=connection.prepareStatement("INSERT INTO player_data(uuid,"+col+") VALUES(?,1) ON CONFLICT(uuid) DO UPDATE SET "+col+"="+col+"+1")){p.setString(1,id.toString());p.executeUpdate();}}
+ public synchronized void setWarp(String name,Location l)throws SQLException{try(PreparedStatement p=connection.prepareStatement("INSERT INTO warps(name,world,x,y,z,yaw,pitch) VALUES(?,?,?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET world=excluded.world,x=excluded.x,y=excluded.y,z=excluded.z,yaw=excluded.yaw,pitch=excluded.pitch")){p.setString(1,name);p.setString(2,l.getWorld().getName());p.setDouble(3,l.getX());p.setDouble(4,l.getY());p.setDouble(5,l.getZ());p.setFloat(6,l.getYaw());p.setFloat(7,l.getPitch());p.executeUpdate();}}
+ public synchronized Location getWarp(String name)throws SQLException{try(PreparedStatement p=connection.prepareStatement("SELECT * FROM warps WHERE name=?")){p.setString(1,name);try(ResultSet r=p.executeQuery()){if(!r.next())return null;World w=plugin.getServer().getWorld(r.getString("world"));return w==null?null:new Location(w,r.getDouble("x"),r.getDouble("y"),r.getDouble("z"),r.getFloat("yaw"),r.getFloat("pitch"));}}}
+ public synchronized List<String> listWarps()throws SQLException{List<String> names=new ArrayList<>();try(PreparedStatement p=connection.prepareStatement("SELECT name FROM warps ORDER BY name");ResultSet r=p.executeQuery()){while(r.next())names.add(r.getString(1));}return names;}
+ public synchronized void close(){if(connection!=null)try{connection.close();}catch(SQLException e){plugin.getLogger().warning("SQLite close failed: "+e.getMessage());}}
 }

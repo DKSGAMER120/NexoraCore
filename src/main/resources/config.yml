@@ -1,8 +1,6 @@
-# NEXORA VOID — NEXORA CORE
 branding:
   prefix: "<gradient:#67D5FF:#8B5CF6><bold>NEXORA</bold></gradient> <dark_gray>»</dark_gray> "
 storage:
-  # sqlite is ready by default. mysql support will be added in the storage module.
   type: sqlite
 lifesteal:
   enabled: true
@@ -20,7 +18,7 @@ lifesteal:
     max: "<gray>You are already at the maximum heart limit."
     min: "<gray>You are at the minimum heart limit."
     withdrawn: "<gray>Withdrew <white>{amount}</white> heart(s)."
-    received: "<gray>You used a heart item: <#67D5FF>+1 heart."
+    received: "<gray>You used a heart item: <#67D5FF>+{amount} heart(s)."
 messages:
   no-permission: "<#FF5555>You do not have permission."
   player-only: "<#FF5555>This command can only be used by a player."

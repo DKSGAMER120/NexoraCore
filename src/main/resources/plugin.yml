@@ -13,10 +13,29 @@ commands:
   hearts:
     description: View or withdraw Lifesteal hearts
     usage: /hearts [withdraw <amount>]
+  coins:
+    description: View coin balance
+    usage: /coins
+  pay:
+    description: Transfer coins
+    usage: /pay <player> <amount>
+  shop:
+    description: Open coin shop
+    usage: /shop
+  warp:
+    description: Teleport to warp
+    usage: /warp <name|list>
+  setwarp:
+    description: Set a warp
+    usage: /setwarp <name>
 permissions:
   nexora.admin:
     default: op
   nexora.hearts:
     default: true
   nexora.hearts.withdraw:
+    default: true
+  nexora.warp.set:
+    default: op
+  nexora.economy:
     default: true
