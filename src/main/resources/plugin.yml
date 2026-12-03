@@ -34,6 +34,9 @@ commands:
   stats:
     description: View player stats
     usage: /stats [player]
+  bounty:
+    description: Place a bounty on a player
+    usage: /bounty set <player> <amount>
 permissions:
   nexora.admin:
     default: op
