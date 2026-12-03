@@ -29,8 +29,8 @@ commands:
     description: Set a warp
     usage: /setwarp <name>
   crates:
-    description: Open the NEXORA crate menu
-    usage: /crates
+    description: Open crate menu or grant keys
+    usage: /crates [key give <player> <amount> <crate>]
 permissions:
   nexora.admin:
     default: op

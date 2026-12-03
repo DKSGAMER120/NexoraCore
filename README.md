@@ -7,6 +7,7 @@ Modular Paper 1.21.x SMP plugin for NEXORA SMP. Java 21, SQLite persistence and 
 - Economy foundation: persistent balances, /coins and atomic /pay player amount.
 - Coin shop GUI: /shop with purchase and refund handling.
 - Persistent warps: /setwarp name and /warp name or list.
+- Six configurable crate tiers with key items, GUI selection and random rewards. Admin command: /crates key give player amount crate.
 - /nexora version and permission-protected /nexora reload.
 - GitHub Actions Maven build.
 
@@ -18,4 +19,4 @@ Output: target/nexora-core-1.0.0-SNAPSHOT.jar
 Copy the JAR into Paper's plugins directory and restart. Player data is stored in plugins/NexoraCore/nexora.db.
 
 ## Planned, not yet implemented
-Auction House, six configurable crates, MySQL backend, Vault economy provider, gangs, KOTH, supply drops, duels, bounties, PlaceholderAPI expansion and DiscordSRV/DecentHolograms adapters.
+Auction House, MySQL backend, Vault economy provider, gangs, KOTH, supply drops, duels, bounties, PlaceholderAPI expansion and DiscordSRV/DecentHolograms adapters.
