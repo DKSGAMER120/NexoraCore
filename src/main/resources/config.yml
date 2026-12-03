@@ -25,3 +25,16 @@ messages:
   invalid-number: "<#FF5555>Enter a valid positive number."
   reload: "<#67D5FF>Configuration reloaded."
   usage: "<gray>Usage: <white>{usage}"
+crates:
+  common:
+    rewards: [IRON_INGOT:8, GOLD_INGOT:4, EXPERIENCE_BOTTLE:16]
+  rare:
+    rewards: [DIAMOND:2, GOLDEN_APPLE:1, ENDER_PEARL:8]
+  epic:
+    rewards: [DIAMOND_BLOCK:1, ENCHANTED_GOLDEN_APPLE:1, EXPERIENCE_BOTTLE:32]
+  legendary:
+    rewards: [NETHERITE_INGOT:1, TOTEM_OF_UNDYING:1, DIAMOND_BLOCK:4]
+  void:
+    rewards: [NETHERITE_BLOCK:1, ELYTRA:1, SHULKER_BOX:1]
+  nexora:
+    rewards: [NETHERITE_INGOT:4, ELYTRA:1, TOTEM_OF_UNDYING:2]

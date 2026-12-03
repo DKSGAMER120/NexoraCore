@@ -1,0 +1,6 @@
+package net.nexora.core.command;
+import net.nexora.core.crates.CrateManager;import org.bukkit.Bukkit;import org.bukkit.command.*;import org.bukkit.entity.Player;
+public final class CratesCommand implements CommandExecutor {
+ private final CrateManager crates;public CratesCommand(CrateManager c){crates=c;}
+ @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){if(args.length==4&&args[0].equalsIgnoreCase("key")&&args[1].equalsIgnoreCase("give")){if(!sender.hasPermission("nexora.admin")){sender.sendMessage("No permission.");return true;}Player target=Bukkit.getPlayerExact(args[2]);if(target==null){sender.sendMessage("Player must be online.");return true;}int amount;try{amount=Integer.parseInt(args[3]);}catch(NumberFormatException ex){amount=0;}if(amount<1||amount>64){sender.sendMessage("Amount must be 1-64.");return true;}String crate=args.length>4?args[4]:"common";target.getInventory().addItem(crates.createKey(crate,amount));sender.sendMessage("Crate key delivered.");return true;}if(!(sender instanceof Player player)){sender.sendMessage("Players only.");return true;}crates.openMenu(player);return true;}
+}
